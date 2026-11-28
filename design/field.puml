@@ -1,0 +1,53 @@
+@startuml
+skinparam componentStyle uml2
+title RFC 9110 - Section 5: HTTP Fields Component Architecture
+
+package "HTTP Message Headers/Trailers" {
+    component [Field Section] as FieldSection
+    component [Field Line] as FieldLine
+}
+
+package "Field Structural Elements" {
+    component [Field Name] as FieldName
+    component [Field Value] as FieldValue
+}
+
+package "Common Value Parsing Rules" {
+    component [List Processor (#rule)] as ListRule
+    component [Token Parser] as TokenParser
+    component [Whitespace Handler\n(OWS / RWS / BWS)] as WhitespaceHandler
+    component [Quoted String Parser] as QuotedString
+    component [Comment Parser] as CommentParser
+    component [Parameter Parser] as ParameterParser
+    component [Date/Time Formats\n(IMF-fixdate / obs-date)] as DateTimeFormat
+}
+
+' Relationships & Core Architecture based on Section 5
+FieldSection *-- "1..*" FieldLine : contains >
+FieldLine *-- "1" FieldName : identifies <
+FieldLine *-- "1" FieldValue : conveys >
+
+note top of FieldSection
+  Section 5.2 & 5.3:
+  If a Field Name is repeated, values
+  are combined into a comma-separated list.
+end note
+
+FieldName ..> TokenParser : "is a case-insensitive token"
+FieldValue ..> WhitespaceHandler : "strips leading/trailing OWS"
+
+' Value Components breakdown (Section 5.6)
+FieldValue --> ListRule : "can be list-based field"
+FieldValue --> TokenParser : "can be singleton field / token"
+
+ListRule ..> WhitespaceHandler : "uses OWS around commas"
+ParameterParser ..> TokenParser : "parameter-name"
+ParameterParser ..> QuotedString : "parameter-value (token/quoted-string)"
+ParameterParser ..> WhitespaceHandler : "forbids whitespace around '=' "
+
+QuotedString ..> WhitespaceHandler : "contains HTAB/SP"
+CommentParser ..> QuotedString : "allows quoted-pairs"
+
+DateTimeFormat ..> WhitespaceHandler : "strict SP enforcement"
+
+@endum

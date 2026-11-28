@@ -1,0 +1,112 @@
+#include <iostream>
+
+#include "restez/serve.hpp"
+
+#include <chrono>
+#include <sys/signalfd.h>
+#include <format>
+#include <csignal>
+#include <string>
+#include <string_view>
+#include "restez/api_dispatcher.hpp"
+#include "restez/http_request.h"
+#include "restez/http_response.hpp"
+#include "restez/http_status_codes.h"
+
+#include <log4lib/log4libbase.hpp>
+
+using namespace std::chrono_literals;
+
+class Logger final : public lfl::Log4LibBase {
+public:
+  Logger() : lfl::Log4LibBase("restez-app") {setMinimalLogLevel(lfl::LogLevel::DEBUG);}
+  ~Logger() override = default;
+
+ protected:
+  void logImpl(lfl::LogLevel level, const std::string_view& message, std::source_location location) override {
+    std::clog << message << " (" << location.file_name() << ")" << std::endl;
+  }
+};
+
+int main() {
+  sigset_t mask;
+  sigemptyset(&mask);
+  sigaddset(&mask, SIGINT);
+  sigaddset(&mask, SIGTERM);
+  sigaddset(&mask, SIGHUP);
+  pthread_sigmask(SIG_BLOCK, &mask, nullptr);
+  int sfd = signalfd(-1, &mask, SFD_CLOEXEC);
+
+  auto dispatcher = std::make_shared<restez::ApiDispatcher>(std::make_shared<Logger>());
+
+  dispatcher->registerGet("/", [](const restez::HttpRequest& request) {
+    return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
+                                .content_type = "application/text",
+                                .body = std::string(restez::toStatusText(restez::HttpStatusCodes::OK))};
+  });
+  dispatcher->registerGet("/FrontPage", [](const restez::HttpRequest& request) {
+    return restez::HttpResponse{
+      .status_code = restez::HttpStatusCodes::ACCEPTED,
+      .content_type = "application/json",
+      .body =
+        std::format(R"({{"request_is": "{}"}})", std::string(restez::toStatusText(restez::HttpStatusCodes::ACCEPTED)))};
+  }).registerPatch("/FrontPage", [](const restez::HttpRequest& request) {
+    return restez::HttpResponse{
+      .status_code = restez::HttpStatusCodes::ACCEPTED,
+      .content_type = "application/json",
+      .body =
+        std::format(R"({{"request_is": "{}"}})", std::string(restez::toStatusText(restez::HttpStatusCodes::CREATED)))};
+  });
+  dispatcher->registerPost("/add", [](const restez::HttpRequest& request) {
+    std::string_view body = request.body.body;
+    std::cout << body << std::endl;
+    if (const auto& sp = body.find(','); sp != std::string_view::npos) {
+      const std::string_view a = body.substr(0, sp);
+      const std::string_view b = body.substr(sp + 1);
+      auto c = std::stoi(std::string(a)) + std::stoi(std::string(b));
+      return restez::HttpResponse{
+        .status_code = restez::HttpStatusCodes::CREATED,
+        .content_type = "application/json",
+        .body = std::format(R"({{"result": "{}"}})", std::to_string(c))
+        };
+    }
+    return restez::HttpResponse{};
+  });
+
+  dispatcher->registerPost("/temp", [&dispatcher](const restez::HttpRequest& request) {
+    const std::string path = "/tmp/asdf";
+    dispatcher->registerGet(path, [](const restez::HttpRequest& request) {
+      return restez::HttpResponse{
+      .status_code = restez::HttpStatusCodes::ACCEPTED,
+      .content_type = "text/plain",
+      .body =
+        std::format(R"(Temporary Called!!! -> {})", std::string(restez::toStatusText(restez::HttpStatusCodes::ACCEPTED)))};
+    }, {.expires_in = 15s});
+    return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
+                                .content_type = "application/json",
+                                .body = std::format(R"({{"temporary": "{}"}})", std::string(path))};
+  });
+
+  dispatcher->registerPost("/items", [](const restez::HttpRequest& request) {
+    std::cout << request.body.body << std::endl;
+      return restez::HttpResponse{
+        .status_code = restez::HttpStatusCodes::CREATED,
+        .content_type = "application/json",
+        .body = std::format(R"({{"result": "Received Request"}})")
+        };
+  }, {.timeout = 1ms});
+
+  restez::Serve serve{6969, 1, dispatcher};
+  serve.run();
+
+  std::cerr << "Server Started!" << std::endl;
+
+  signalfd_siginfo fdsi{};
+  [[maybe_unused]] auto _ = read(sfd, &fdsi, sizeof(fdsi));
+  close(sfd);
+
+  std::cerr << "Server Stopped!" << std::endl;
+  serve.stop();
+
+  return 0;
+}

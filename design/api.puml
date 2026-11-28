@@ -1,0 +1,24 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+class Api {
++registerGet(target_path: string, callback: std::function<HttpResponse(HttpRequest)>)
++registerPost(target_path: string, callback: std::function<HttpResponse(HttpRequest)>)
++registerDelete(target_path: string, callback: std::function<HttpResponse(HttpRequest)>)
++registerPut(target_path: string, callback: std::function<HttpResponse(HttpRequest)>)
++registerPatch(target_path: string, callback: std::function<HttpResponse(HttpRequest)>)
+-get_cappbacks: map<uri, callback>
+-post_cappbacks: map<uri, callback>
+-delete_cappbacks: map<uri, callback>
+-put_cappbacks: map<uri, callback>
+-patch_cappbacks: map<uri, callback>
+}
+
+class Serve {
++Serve(port: std::uint16_t, api: Api);
++run();
++stop();
+}
+
+Serve -> Api: use
+@enduml
