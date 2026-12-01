@@ -27,6 +27,14 @@ std::vector<std::string> pathSplitted(const std::string_view path) noexcept {
 }
 }  // namespace
 
+std::optional<std::string_view> Url::queryParameter(const std::string_view key) const noexcept {
+  if (const auto it = std::ranges::find_if(query, [&key](const auto& pair) { return pair.key == key; });
+      it != query.end()) {
+    return it->value;
+  }
+  return std::nullopt;
+}
+
 std::expected<Url, UrlError> parseUrl(const std::string_view url) noexcept {
   std::string uri;
   std::string scheme;

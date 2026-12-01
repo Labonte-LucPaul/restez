@@ -68,3 +68,7 @@ GET http://localhost:6969/FrontPage
 
 # Dynamic URI
 GET http://localhost:6969/dynamic/asdf
+
+###
+# query
+GET http://localhost:6969/dynamic/asdf?a=b&c=d

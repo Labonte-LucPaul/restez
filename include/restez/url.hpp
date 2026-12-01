@@ -44,7 +44,22 @@ struct Url final {
   [[nodiscard]] auto operator<=>(const Url& rhs) const noexcept { return absolute_url <=> rhs.absolute_url; }
   [[nodiscard]] bool operator==(const std::string_view& rhs) const noexcept { return path == rhs; }
   [[nodiscard]] auto operator<=>(const std::string_view& rhs) const noexcept { return path <=> rhs; }
+
+  [[nodiscard]] std::optional<std::string_view> queryParameter(const std::string_view key) const noexcept;
+  template <typename T>
+  [[nodiscard]] std::optional<T> queryParameterAs(const std::string_view key) const noexcept;
 };
+template <typename T>
+std::optional<T> Url::queryParameterAs(const std::string_view key) const noexcept {
+  if (const auto value = queryParameter(key); value) {
+    T t{};
+    const auto [ptr, ec] = std::from_chars(value->data(), value->data() + value->size(), t);
+    if (ec == std::errc{} || ptr == value->data() + value->size()) {
+      return t;
+    }
+  }
+  return std::nullopt;
+}
 
 /*
  * /FrontPage/, //FrontPage and /%46rontPage all miss the /FrontPage route.
