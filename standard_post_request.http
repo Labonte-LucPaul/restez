@@ -66,3 +66,5 @@ GET http://localhost:6969/FrontPage
 #  sleep 6
 #} | nc localhost 6969
 
+# Dynamic URI
+GET http://localhost:6969/dynamic/asdf
