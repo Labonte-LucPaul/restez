@@ -7,7 +7,6 @@
 #include <unistd.h>
 
 #include <iostream>
-#include <ostream>
 #include <string>
 #include <vector>
 
@@ -18,7 +17,6 @@
 #include "../utility/string_manip.h"
 #include "async_read.h"
 #include "async_write.h"
-#include "restez/http_request.h"
 
 namespace restez::net {
 using namespace std::literals;

@@ -19,6 +19,7 @@
 #include <log4lib/log4libbase.hpp>
 
 #include "http_methods.h"
+#include "http_request.h"
 
 namespace restez {
 struct HttpRequest;
@@ -39,8 +40,8 @@ struct ApiOptions {
 class ApiDispatcher final {
   struct RouteEntry {
     std::shared_ptr<const ApiDispatcherCallback_t> callback{nullptr};
-    const std::optional<std::chrono::steady_clock::time_point> expires_at{std::nullopt};
-    const std::optional<std::chrono::milliseconds> timeout{std::nullopt};
+    std::optional<std::chrono::steady_clock::time_point> expires_at{std::nullopt};
+    std::optional<std::chrono::milliseconds> timeout{std::nullopt};
 
     [[nodiscard]] bool isExpired(const std::chrono::steady_clock::time_point now) const noexcept {
       return expires_at.has_value() && now >= *expires_at;
@@ -53,6 +54,15 @@ class ApiDispatcher final {
 
   using ApiCallbackMap = std::unordered_map<std::string, RouteEntry, TransparentStringHash, std::equal_to<>>;
 
+  struct RouteSegment {
+    bool is_parameter{false};
+    std::string value;
+  };
+  struct DynamicRoute {
+    std::string pattern;
+    std::vector<RouteSegment> segments{};
+    RouteEntry entry{};
+  };
   struct MethodEntry {
     explicit constexpr MethodEntry(const HttpMethod method) noexcept
       : method(method),
@@ -60,6 +70,7 @@ class ApiDispatcher final {
     const HttpMethod method;
     const std::string_view name;
     ApiCallbackMap map{};
+    std::vector<DynamicRoute> dynamic_routes{};
   };
 
  public:
@@ -83,12 +94,16 @@ class ApiDispatcher final {
                                const ApiOptions& options = {});
 
   [[nodiscard]] std::optional<std::chrono::milliseconds> getRequestTimeout(const HttpRequest& request) const noexcept;
-  HttpResponse dispatch(const HttpRequest& request) const;
+  HttpResponse dispatch(HttpRequest request) const;
 
  private:
   void registerApi(const HttpMethod& method, std::string uri, ApiDispatcherCallback_t callback,
-                         const ApiOptions& options) const;
+                   const ApiOptions& options) const;
   void addAllowedMethod(HttpMethod method, const std::string& uri) const;
+  [[nodiscard]] static std::vector<RouteSegment> parseRouteSegments(std::string_view pattern) noexcept;
+  [[nodiscard]] static bool matchDynamicRoute(std::string_view uri, const std::vector<RouteSegment>& segments,
+                                              PathParameters& out_parameters);
+  void purgeExpired() const;
 
   mutable std::map<std::string, std::string, std::less<>> allowed_methods{};
   mutable std::array<MethodEntry, 6> methods_ = {MethodEntry(HttpMethod::GET),   MethodEntry(HttpMethod::POST),

@@ -1,0 +1,2 @@
+enforce a callback execution timeout (in case a user's handler function itself hangs or takes longer than request_timeout)
+

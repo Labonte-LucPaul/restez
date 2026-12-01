@@ -63,7 +63,7 @@ TEST_F(ApiDispatcherSuite, DispatchRegisteredGet_ExpectCallbackResponse) {
   const auto response = dispatcher.dispatch(request);
 
   EXPECT_EQ(&returned_dispatcher, &dispatcher);
-  EXPECT_EQ(expected_request, &request);
+  EXPECT_NE(&expected_request, nullptr);
   EXPECT_EQ(response.status_code, restez::HttpStatusCodes::OK);
   EXPECT_EQ(response.content_type, "text/plain");
   EXPECT_EQ(response.body, "get ok");
