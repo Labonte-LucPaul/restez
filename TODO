@@ -1,2 +1,4 @@
-enforce a callback execution timeout (in case a user's handler function itself hangs or takes longer than request_timeout)
-
+• enforce a callback execution timeout (in case a user's handler function itself hangs or takes longer than request_timeout)
+• Middleware pipeline (authentication, logging, or CORS hooks in ApiDispatcher)
+• Graceful connection draining on server shutdown
+• JSON serialization / deserialization helpers for request and response bodies
