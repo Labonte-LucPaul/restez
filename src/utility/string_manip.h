@@ -5,6 +5,8 @@
 #ifndef RESTEZ_STRING_MANIP_H
 #define RESTEZ_STRING_MANIP_H
 #include <algorithm>
+#include <charconv>
+#include <cstdint>
 #include <ranges>
 #include <string>
 #include <vector>
@@ -54,6 +56,29 @@ constexpr std::string_view asStringView(const std::span<const std::byte> bytes) 
 }
 
 constexpr std::span<const std::byte> asBytes(std::string_view str) noexcept { return std::as_bytes(std::span(str)); }
+
+[[nodiscard]] constexpr std::string urlDecode(std::string_view encoded_url, const bool plus_as_space) noexcept {
+  std::string decoded_url;
+  decoded_url.reserve(encoded_url.size());
+  std::size_t next{0};
+  for (const auto& [index, character] : encoded_url | std::views::enumerate) {
+    if (character == '%' && index + 2 < encoded_url.size() && index >= next) {
+      std::uint32_t value{0};
+      const auto [ptr, ec] = std::from_chars(encoded_url.data() + index + 1, encoded_url.data() + index + 3, value, 16);
+      if (ec == std::errc{} && ptr == encoded_url.data() + index + 3 && value <= 0x7f) {
+        decoded_url.push_back(static_cast<char>(value));
+        next = index + 3;
+      }
+    } else if (plus_as_space && character == '+') {
+      decoded_url.push_back(' ');
+      next = index + 1;
+    } else if (index >= next) {
+      decoded_url.push_back(character);
+      next = index + 1;
+    }
+  }
+  return decoded_url;
+}
 
 }  // namespace restez::utility
 #endif  // RESTEZ_STRING_MANIP_H

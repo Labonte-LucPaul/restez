@@ -12,7 +12,7 @@
 #include "url.hpp"
 
 namespace restez {
-using PathParameters = std::map<std::string_view, std::string_view, std::less<>>;
+using PathParameters = std::map<std::string_view, std::string, std::less<>>;
 
 struct HttpHeader {
   const HttpMethod method;
