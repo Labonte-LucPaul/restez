@@ -15,6 +15,7 @@
 #include <log4lib/log4lib.hpp>
 
 #include "../request_parser/serialize_http_response.hpp"
+#include "../utility/string_manip.h"
 #include "restez/http_methods.h"
 #include "restez/http_request.h"
 #include "restez/http_response.hpp"
@@ -25,6 +26,7 @@ namespace {
 }  // namespace
 
 namespace restez {
+using utility::urlDecode;
 
 ApiDispatcher::ApiDispatcher(std::shared_ptr<lfl::Log4LibBase> logger) : logger(std::move(logger)) {}
 
@@ -244,8 +246,8 @@ bool ApiDispatcher::matchDynamicRoute(const std::string_view uri, const std::vec
       if (request_segment.empty()) {
         return false;
       }
-      out_parameters.try_emplace(expected_pattern.value, request_segment);
-    } else if (expected_pattern.value != request_segment) {
+      out_parameters.try_emplace(expected_pattern.value, urlDecode(request_segment, false));
+    } else if (expected_pattern.value != urlDecode(request_segment, false)) {
       return false;
     }
     validate_parsed = index + 1;

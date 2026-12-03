@@ -2,3 +2,4 @@
 • Middleware pipeline (authentication, logging, or CORS hooks in ApiDispatcher)
 • Graceful connection draining on server shutdown
 • JSON serialization / deserialization helpers for request and response bodies
+• Background timerfd cleanup in EventLoop for expired routes

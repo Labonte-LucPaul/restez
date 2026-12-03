@@ -12,6 +12,8 @@
 #include "utility/string_manip.h"
 
 namespace restez {
+using utility::urlDecode;
+
 namespace {
 std::vector<std::string> pathSplitted(const std::string_view path) noexcept {
   using std::operator""sv;
@@ -85,7 +87,7 @@ std::expected<Url, UrlError> parseUrl(const std::string_view url) noexcept {
 
   std::string anchor;
   if (const auto anchor_pos = path.find('#'); anchor_pos != std::string_view::npos) {
-    anchor = path.substr(anchor_pos + 1);
+    anchor = urlDecode(std::string_view{path}.substr(anchor_pos + 1), true);
     if (anchor.empty()) {
       return std::unexpected(UrlError::INVALID_ANCHOR);
     }
@@ -96,7 +98,7 @@ std::expected<Url, UrlError> parseUrl(const std::string_view url) noexcept {
     const auto query_str = path.substr(query_pos + 1);
     for (const auto& pair : utility::split(query_str, "&")) {
       if (const auto& [key, value] = utility::splitHalf(pair, "="); !key.empty()) {
-        query.push_back({.key = key, .value = value});
+        query.push_back({.key = urlDecode(key, true), .value = urlDecode(value, true)});
       }
     }
     query.shrink_to_fit();
