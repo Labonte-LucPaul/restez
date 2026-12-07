@@ -18,6 +18,7 @@
 
 #include <log4lib/log4libbase.hpp>
 
+#include "../../src/middleware/next.hpp"
 #include "http_methods.h"
 #include "http_request.h"
 
@@ -82,7 +83,7 @@ class ApiDispatcher final {
   ApiDispatcher(const ApiDispatcher&) = delete;
   ApiDispatcher& operator=(const ApiDispatcher&) = delete;
 
-  // callback must be thread safe! Add this to documentation.
+  // callback must be thread safe! Add this to the documentation.
   ApiDispatcher& registerGet(const std::string& uri, ApiDispatcherCallback_t callback, const ApiOptions& options = {});
   ApiDispatcher& registerPost(const std::string& uri, ApiDispatcherCallback_t callback, const ApiOptions& options = {});
   ApiDispatcher& registerPut(const std::string& uri, ApiDispatcherCallback_t callback, const ApiOptions& options = {});
@@ -95,6 +96,8 @@ class ApiDispatcher final {
 
   [[nodiscard]] std::optional<std::chrono::milliseconds> getRequestTimeout(const HttpRequest& request) const noexcept;
   HttpResponse dispatch(HttpRequest request) const;
+
+  ApiDispatcher& registerMiddlewareNode(middleware::Middleware_t middleware);
 
  private:
   void registerApi(const HttpMethod& method, std::string uri, ApiDispatcherCallback_t callback,
@@ -111,6 +114,7 @@ class ApiDispatcher final {
                                                  MethodEntry{HttpMethod::PATCH}, MethodEntry{HttpMethod::QUERY}};
   std::shared_ptr<lfl::Log4LibBase> logger{};
   mutable std::shared_mutex mutex_;
+  mutable std::vector<std::shared_ptr<const middleware::Middleware_t>> middlewares_{};
 };
 
 }  // namespace restez

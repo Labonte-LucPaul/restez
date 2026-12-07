@@ -52,6 +52,10 @@ set(SRC
         src/request_parser/get_header_field_value.hpp
         src/request_parser/keep_alive.cpp
         src/request_parser/keep_alive.hpp
+        src/middleware/next.cpp
+        src/middleware/next.hpp
+        src/middleware/middleware.cpp
+        include/restez/middleware.hpp
 )
 
 set(SRC_APP

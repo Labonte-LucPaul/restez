@@ -6,14 +6,18 @@
 #include <chrono>
 #include <csignal>
 #include <format>
+#include <log4lib/log4lib.hpp>
 #include <string>
 #include <string_view>
+
 #include "restez/api_dispatcher.hpp"
 #include "restez/http_request.h"
 #include "restez/http_response.hpp"
 #include "restez/http_status_codes.h"
 
 #include <log4lib/log4libbase.hpp>
+
+#include "restez/middleware.hpp"
 
 using namespace std::chrono_literals;
 
@@ -37,7 +41,11 @@ int main() {
   pthread_sigmask(SIG_BLOCK, &mask, nullptr);
   int sfd = signalfd(-1, &mask, SFD_CLOEXEC);
 
-  auto dispatcher = std::make_shared<restez::ApiDispatcher>(std::make_shared<Logger>());
+  lfl::Logger::set(std::make_shared<Logger>());
+  auto logger = lfl::Logger::get("restez-app");
+  logger->setMinimalLogLevel(lfl::LogLevel::DEBUG);
+
+  auto dispatcher = std::make_shared<restez::ApiDispatcher>(logger);
 
   dispatcher->registerGet("/", [](const restez::HttpRequest& request) {
     return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
@@ -104,17 +112,29 @@ int main() {
     std::cout << request.body.body << std::endl;
     const auto id = request.pathParameter("id");
     if (!id.has_value()) {
-      return restez::HttpResponse{
-        .status_code = restez::HttpStatusCodes::BAD_REQUEST,
-        .content_type = "application/json",
-        .body = std::format(R"({{"result": "Invalid Request"}})")};
+      return restez::HttpResponse{.status_code = restez::HttpStatusCodes::BAD_REQUEST,
+                                  .content_type = "application/json",
+                                  .body = std::format(R"({{"result": "Invalid Request"}})")};
     }
-    return restez::HttpResponse {
-        .status_code = restez::HttpStatusCodes::CREATED,
-        .content_type = "application/json",
-        .body = std::format(R"({{"result": "Received Request", "id": "{}"}})", std::string(id.value()))
-    };
+    return restez::HttpResponse{
+      .status_code = restez::HttpStatusCodes::CREATED,
+      .content_type = "application/json",
+      .body = std::format(R"({{"result": "Received Request", "id": "{}"}})", std::string(id.value()))};
   });
+
+  dispatcher->registerGet("/health", [](const restez::HttpRequest& request) {
+    return restez::HttpResponse{
+      .status_code = restez::HttpStatusCodes::OK, .content_type = "application/json", .body = R"({"status": "ok"})"};
+  });
+  dispatcher->registerGet("/user/{id}", [](const restez::HttpRequest& request) {
+    return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
+                                .content_type = "application/json",
+                                .body = R"({"authenticated": "true"})"};
+  });
+
+  dispatcher->registerMiddlewareNode(restez::middleware::requestLogger(logger))
+    .registerMiddlewareNode(restez::middleware::corsAllowAll())
+    .registerMiddlewareNode(restez::middleware::bearerAuth("secret-token", {"/health", "/login"}));
 
   restez::Serve serve{6969, 1, dispatcher};
   serve.run();
