@@ -76,3 +76,16 @@ GET http://localhost:6969/dynamic/asdf?a=b&c=d
 ###
 
 GET http://localhost:6969/dynamic/John%20Doe
+
+###
+
+GET http://localhost:6969/health
+###
+
+GET http://localhost:6969/login
+###
+
+GET http://localhost:6969/user/bob
+Authorization: Bearer secret-token
+Content-Type: application/json
+

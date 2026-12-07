@@ -89,6 +89,7 @@ std::optional<std::chrono::milliseconds> ApiDispatcher::getRequestTimeout(const 
 HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
   const std::string& uri = request.header.url.path;
 
+  // TODO This is duplicated, must make a common function
   std::string_view content_type{"text/plain"};
   if (const auto it = request.body.request_metadata.find("content-type");
       it != request.body.request_metadata.end() && !it->second.empty()) {
@@ -97,10 +98,13 @@ HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
 
   try {
     std::shared_ptr<const ApiDispatcherCallback_t> active_callback{nullptr};
+    std::vector<std::shared_ptr<const middleware::Middleware_t>> middleware_pipeline;
     bool purge_expired{false};
 
     {
       std::shared_lock read_lock(mutex_);
+      middleware_pipeline = middlewares_;
+
       const auto entry =
         std::ranges::find_if(methods_, [&](const auto& e) { return e.method == request.header.method; });
       if (entry != methods_.end()) {
@@ -125,22 +129,31 @@ HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
       }
     }  // lock scope
 
-    if (active_callback != nullptr) {
-      return (*active_callback)(request);
-    }
     if (purge_expired) {
       purgeExpired();
     }
 
-    if (allowed_methods.contains(uri)) {
-      const std::string allowed = allowed_methods.at(uri);
+    const ApiDispatcherCallback_t terminator_handler = [this, &active_callback, &uri,
+                                                        content_type](const HttpRequest& req) {
+      if (active_callback != nullptr) {
+        return (*active_callback)(req);
+      }
+      if (allowed_methods.contains(uri)) {
+        const std::string allowed = allowed_methods.at(uri);
+        const auto [content, body] =
+          request_parser::contentTypeToReturn(content_type, toStatusText(HttpStatusCodes::METHOD_NOT_ALLOWED));
+        return HttpResponse{.status_code = HttpStatusCodes::METHOD_NOT_ALLOWED,
+                            .content_type = content,
+                            .headers = {{"Allow", allowed}},
+                            .body = body};
+      }
       const auto [content, body] =
-        request_parser::contentTypeToReturn(content_type, toStatusText(HttpStatusCodes::METHOD_NOT_ALLOWED));
-      return HttpResponse{.status_code = HttpStatusCodes::METHOD_NOT_ALLOWED,
-                          .content_type = content,
-                          .headers = {{"Allow", allowed}},
-                          .body = body};
-    }
+        request_parser::contentTypeToReturn(content_type, toStatusText(HttpStatusCodes::NOT_FOUND));
+      return HttpResponse{.status_code = HttpStatusCodes::NOT_FOUND, .content_type = content, .body = body};
+    };
+
+    const middleware::Next middleware{middleware_pipeline, terminator_handler};
+    return middleware(request);
 
   } catch (const std::exception& e) {
     lfl::log::error(logger, "Invalid Server Error: {}", e.what());
@@ -153,10 +166,16 @@ HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
                         .content_type = "text/plain",
                         .body = "Internal Server Error"};
   }
+}
 
-  const auto [content, body] =
-    request_parser::contentTypeToReturn(content_type, toStatusText(HttpStatusCodes::NOT_FOUND));
-  return HttpResponse{.status_code = HttpStatusCodes::NOT_FOUND, .content_type = content, .body = body};
+ApiDispatcher& ApiDispatcher::registerMiddlewareNode(middleware::Middleware_t middleware) {
+  if (!middleware) {
+    throw std::invalid_argument("middleware must be non-null");
+  }
+  auto middleware_ptr = std::make_shared<middleware::Middleware_t>(std::move(middleware));
+  std::unique_lock lock{mutex_};
+  middlewares_.emplace_back(middleware_ptr);
+  return *this;
 }
 
 void ApiDispatcher::registerApi(const HttpMethod& method, std::string uri, ApiDispatcherCallback_t callback,
