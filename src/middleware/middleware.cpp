@@ -64,7 +64,7 @@ Middleware_t bearerAuth(const std::string& expected_token, std::vector<std::stri
     }
     const auto [content, body] =
       request_parser::contentTypeToReturn(content_type, toStatusText(HttpStatusCodes::UNAUTHORIZED));
-  auto tmp = auth_it->second.front();
+    auto tmp = auth_it->second.front();
     if (auth_it == request.body.request_metadata.end() || !auth_it->second.front().starts_with(prefix) ||
         std::string_view{auth_it->second.front()}.substr(prefix.size()) != token) {
       return HttpResponse{.status_code = HttpStatusCodes::UNAUTHORIZED,
@@ -75,5 +75,7 @@ Middleware_t bearerAuth(const std::string& expected_token, std::vector<std::stri
     return next(request);
   };
 }
+
+MiddlewarePtr_t make(Middleware_t mw) { return std::make_shared<const Middleware_t>(std::move(mw)); }
 
 }  // namespace restez::middleware

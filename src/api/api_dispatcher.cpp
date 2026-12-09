@@ -98,12 +98,13 @@ HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
 
   try {
     std::shared_ptr<const ApiDispatcherCallback_t> active_callback{nullptr};
-    std::vector<std::shared_ptr<const middleware::Middleware_t>> middleware_pipeline;
+    std::vector<std::shared_ptr<const middleware::Middleware_t>> global_middleware_pipeline;
+    std::vector<std::shared_ptr<const middleware::Middleware_t>> api_middleware_pipeline;
     bool purge_expired{false};
 
     {
       std::shared_lock read_lock(mutex_);
-      middleware_pipeline = middlewares_;
+      global_middleware_pipeline = middlewares_;
 
       const auto entry =
         std::ranges::find_if(methods_, [&](const auto& e) { return e.method == request.header.method; });
@@ -111,6 +112,7 @@ HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
         if (const auto it = entry->map.find(uri); it != entry->map.end()) {
           if (!it->second.isExpired(std::chrono::steady_clock::now())) {
             active_callback = it->second.callback;
+            api_middleware_pipeline = it->second.middlewares_;
           } else {
             purge_expired = true;
           }
@@ -122,6 +124,7 @@ HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
               !dynamic_route->entry.isExpired(std::chrono::steady_clock::now())) {
             active_callback = dynamic_route->entry.callback;
             request.path_parameters = std::move(parameters);
+            api_middleware_pipeline = dynamic_route->entry.middlewares_;
           } else {
             purge_expired = true;
           }
@@ -133,10 +136,11 @@ HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
       purgeExpired();
     }
 
-    const ApiDispatcherCallback_t terminator_handler = [this, &active_callback, &uri,
+    const ApiDispatcherCallback_t terminator_handler = [this, &active_callback, &uri, api_middleware_pipeline,
                                                         content_type](const HttpRequest& req) {
       if (active_callback != nullptr) {
-        return (*active_callback)(req);
+        middleware::Next api_middleware{api_middleware_pipeline, *active_callback};
+        return api_middleware(req);
       }
       if (allowed_methods.contains(uri)) {
         const std::string allowed = allowed_methods.at(uri);
@@ -152,7 +156,7 @@ HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
       return HttpResponse{.status_code = HttpStatusCodes::NOT_FOUND, .content_type = content, .body = body};
     };
 
-    const middleware::Next middleware{middleware_pipeline, terminator_handler};
+    const middleware::Next middleware{global_middleware_pipeline, terminator_handler};
     return middleware(request);
 
   } catch (const std::exception& e) {
@@ -191,8 +195,10 @@ void ApiDispatcher::registerApi(const HttpMethod& method, std::string uri, ApiDi
         expires_at = now + *options.expires_in;
       }
       auto shared_callback = std::make_shared<const ApiDispatcherCallback_t>(std::move(callback));
-      const RouteEntry route_entryRouteEntry{
-        .callback = std::move(shared_callback), .expires_at = expires_at, .timeout = options.timeout};
+      const RouteEntry route_entryRouteEntry{.callback = std::move(shared_callback),
+                                             .expires_at = expires_at,
+                                             .timeout = options.timeout,
+                                             .middlewares_ = options.middlewares};
 
       std::unique_lock lock(mutex_);
 

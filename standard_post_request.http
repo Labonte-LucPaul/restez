@@ -89,3 +89,6 @@ GET http://localhost:6969/user/bob
 Authorization: Bearer secret-token
 Content-Type: application/json
 
+###
+
+OPTIONS localhost:6969
