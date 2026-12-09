@@ -33,9 +33,10 @@ struct TransparentStringHash {
   std::size_t operator()(const std::string_view s) const noexcept { return std::hash<std::string_view>{}(s); }
 };
 
-struct ApiOptions {
+struct ApiOptions final {
   const std::optional<std::chrono::milliseconds> timeout{std::nullopt};
   const std::optional<std::chrono::microseconds> expires_in{std::nullopt};
+  const std::vector<middleware::MiddlewarePtr_t> middlewares{};
 };
 
 class ApiDispatcher final {
@@ -43,6 +44,7 @@ class ApiDispatcher final {
     std::shared_ptr<const ApiDispatcherCallback_t> callback{nullptr};
     std::optional<std::chrono::steady_clock::time_point> expires_at{std::nullopt};
     std::optional<std::chrono::milliseconds> timeout{std::nullopt};
+    std::vector<middleware::MiddlewarePtr_t> middlewares_{};
 
     [[nodiscard]] bool isExpired(const std::chrono::steady_clock::time_point now) const noexcept {
       return expires_at.has_value() && now >= *expires_at;

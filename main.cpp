@@ -126,15 +126,18 @@ int main() {
     return restez::HttpResponse{
       .status_code = restez::HttpStatusCodes::OK, .content_type = "application/json", .body = R"({"status": "ok"})"};
   });
-  dispatcher->registerGet("/user/{id}", [](const restez::HttpRequest& request) {
-    return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
-                                .content_type = "application/json",
-                                .body = R"({"authenticated": "true"})"};
-  });
+  dispatcher->registerGet("/user/{id}",
+                          [](const restez::HttpRequest& request) {
+                            return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
+                                                        .content_type = "application/json",
+                                                        .body = R"({"authenticated": "true"})"};
+                          },
+                          {.middlewares = {restez::middleware::make(restez::middleware::bearerAuth("secret-token"))}});
 
   dispatcher->registerMiddlewareNode(restez::middleware::requestLogger(logger))
     .registerMiddlewareNode(restez::middleware::corsAllowAll())
-    .registerMiddlewareNode(restez::middleware::bearerAuth("secret-token", {"/health", "/login"}));
+    //.registerMiddlewareNode(restez::middleware::bearerAuth("secret-token", {"/health", "/login"})0)
+    ;
 
   restez::Serve serve{6969, 1, dispatcher};
   serve.run();
