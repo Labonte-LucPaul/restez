@@ -56,10 +56,12 @@ DetachedTask ClientHandler::clientHandler(EventLoop& loop, const int client_fd,
             if (content_length.error() == request_parser::BodyLengthError::PAYLOAD_TOO_LARGE) {
               error_response.emplace(HttpResponse{.status_code = CONTENT_TOO_LARGE,
                                                   .content_type = "text/plain",
+                                                  .headers = {},
                                                   .body = std::string(toStatusText(CONTENT_TOO_LARGE))});
             } else {
               error_response.emplace(HttpResponse{.status_code = BAD_REQUEST,
                                                   .content_type = "text/plain",
+                                                  .headers = {},
                                                   .body = std::string(toStatusText(BAD_REQUEST))});
             }
 
@@ -93,6 +95,7 @@ DetachedTask ClientHandler::clientHandler(EventLoop& loop, const int client_fd,
         HttpResponse response = onRequest ? onRequest(utility::asStringView(buffer).substr(0, *expected_total_size))
                                           : HttpResponse{.status_code = HttpStatusCodes::INTERNAL_SERVER_ERROR,
                                                          .content_type = "application/text",
+                                                         .headers = {},
                                                          .body = "No handler registered"};
 
         const std::string serialized_response = request_parser::serialize(response, keep_alive);
@@ -125,7 +128,7 @@ DetachedTask ClientHandler::clientHandler(EventLoop& loop, const int client_fd,
           const auto [content_type, body] =
             request_parser::contentTypeToReturn("text/plain", toStatusText(HttpStatusCodes::REQUEST_TIMEOUT));
           const HttpResponse timeout_response{
-            .status_code = HttpStatusCodes::REQUEST_TIMEOUT, .content_type = content_type, .body = body};
+            .status_code = HttpStatusCodes::REQUEST_TIMEOUT, .content_type = content_type, .headers = {}, .body = body};
 
           const std::string serialized = request_parser::serialize(timeout_response, false);
           const std::span<const std::byte> out_bytes = utility::asBytes(serialized);

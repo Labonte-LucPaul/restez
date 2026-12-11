@@ -99,7 +99,8 @@ std::expected<HttpRequest, ParseHttpError> ParseHttp::parseHttp(std::string_view
                                           .port = port,
                                           .user_agent = user_agent,
                                           .accept = accept},
-                     .body = HttpBody{.request_metadata = metadata, .body = std::string(body_part)}};
+                     .body = HttpBody{.request_metadata = metadata, .body = std::string(body_part)},
+                     .path_parameters = {}};
 }
 
 }  // namespace restez::request_parser

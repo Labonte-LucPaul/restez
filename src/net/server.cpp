@@ -52,6 +52,7 @@ void Server::run() {
         }
         return HttpResponse{.status_code = HttpStatusCodes::BAD_REQUEST,
                             .content_type = "text/plain",
+                            .headers = {},
                             .body = std::string{toStatusText(HttpStatusCodes::BAD_REQUEST)}};
       };
       const GetApiTimeoutCallback_t api_timeout_callback = [this](const HttpRequest& request) {

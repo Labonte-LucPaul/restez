@@ -27,7 +27,7 @@ class Logger final : public lfl::Log4LibBase {
   ~Logger() override = default;
 
  protected:
-  void logImpl(lfl::LogLevel level, const std::string_view& message, std::source_location location) override {
+  void logImpl(lfl::LogLevel, const std::string_view& message, std::source_location location) override {
     std::clog << message << " (" << location.file_name() << ")" << std::endl;
   }
 };
@@ -47,24 +47,27 @@ int main() {
 
   auto dispatcher = std::make_shared<restez::ApiDispatcher>(logger);
 
-  dispatcher->registerGet("/", [](const restez::HttpRequest& request) {
+  dispatcher->registerGet("/", [](const restez::HttpRequest&) {
     return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
                                 .content_type = "application/text",
+                                .headers = {},
                                 .body = std::string(restez::toStatusText(restez::HttpStatusCodes::OK))};
   });
   dispatcher
     ->registerGet("/FrontPage",
-                  [](const restez::HttpRequest& request) {
+                  [](const restez::HttpRequest&) {
                     return restez::HttpResponse{
                       .status_code = restez::HttpStatusCodes::ACCEPTED,
                       .content_type = "application/json",
+                      .headers = {},
                       .body = std::format(R"({{"request_is": "{}"}})",
                                           std::string(restez::toStatusText(restez::HttpStatusCodes::ACCEPTED)))};
                   })
-    .registerPatch("/FrontPage", [](const restez::HttpRequest& request) {
+    .registerPatch("/FrontPage", [](const restez::HttpRequest&) {
       return restez::HttpResponse{
         .status_code = restez::HttpStatusCodes::ACCEPTED,
         .content_type = "application/json",
+        .headers = {},
         .body = std::format(R"({{"request_is": "{}"}})",
                             std::string(restez::toStatusText(restez::HttpStatusCodes::CREATED)))};
     });
@@ -77,25 +80,28 @@ int main() {
       auto c = std::stoi(std::string(a)) + std::stoi(std::string(b));
       return restez::HttpResponse{.status_code = restez::HttpStatusCodes::CREATED,
                                   .content_type = "application/json",
+                                  .headers = {},
                                   .body = std::format(R"({{"result": "{}"}})", std::to_string(c))};
     }
     return restez::HttpResponse{};
   });
 
-  dispatcher->registerPost("/temp", [&dispatcher](const restez::HttpRequest& request) {
+  dispatcher->registerPost("/temp", [&dispatcher](const restez::HttpRequest&) {
     const std::string path = "/tmp/asdf";
     dispatcher->registerGet(
       path,
-      [](const restez::HttpRequest& request) {
+      [](const restez::HttpRequest&) {
         return restez::HttpResponse{
           .status_code = restez::HttpStatusCodes::ACCEPTED,
           .content_type = "text/plain",
+          .headers = {},
           .body = std::format(R"(Temporary Called!!! -> {})",
                               std::string(restez::toStatusText(restez::HttpStatusCodes::ACCEPTED)))};
       },
       {.expires_in = 15s});
     return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
                                 .content_type = "application/json",
+                                .headers = {},
                                 .body = std::format(R"({{"temporary": "{}"}})", std::string(path))};
   });
 
@@ -104,6 +110,7 @@ int main() {
                              std::cout << request.body.body << std::endl;
                              return restez::HttpResponse{.status_code = restez::HttpStatusCodes::CREATED,
                                                          .content_type = "application/json",
+                                                         .headers = {},
                                                          .body = std::format(R"({{"result": "Received Request"}})")};
                            },
                            {.timeout = 1ms});
@@ -114,22 +121,27 @@ int main() {
     if (!id.has_value()) {
       return restez::HttpResponse{.status_code = restez::HttpStatusCodes::BAD_REQUEST,
                                   .content_type = "application/json",
+                                  .headers = {},
                                   .body = std::format(R"({{"result": "Invalid Request"}})")};
     }
     return restez::HttpResponse{
       .status_code = restez::HttpStatusCodes::CREATED,
       .content_type = "application/json",
+      .headers = {},
       .body = std::format(R"({{"result": "Received Request", "id": "{}"}})", std::string(id.value()))};
   });
 
-  dispatcher->registerGet("/health", [](const restez::HttpRequest& request) {
-    return restez::HttpResponse{
-      .status_code = restez::HttpStatusCodes::OK, .content_type = "application/json", .body = R"({"status": "ok"})"};
+  dispatcher->registerGet("/health", [](const restez::HttpRequest&) {
+    return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
+                                .content_type = "application/json",
+                                .headers = {},
+                                .body = R"({"status": "ok"})"};
   });
   dispatcher->registerGet("/user/{id}",
-                          [](const restez::HttpRequest& request) {
+                          [](const restez::HttpRequest&) {
                             return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
                                                         .content_type = "application/json",
+                                                        .headers = {},
                                                         .body = R"({"authenticated": "true"})"};
                           },
                           {.middlewares = {restez::middleware::make(restez::middleware::bearerAuth("secret-token"))}});

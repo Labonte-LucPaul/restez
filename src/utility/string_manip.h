@@ -46,6 +46,9 @@ constexpr std::pair<std::string, std::string> splitHalf(const std::string_view s
 }
 
 constexpr std::vector<std::string> split(const std::string_view str, const std::string_view delimiter) noexcept {
+  if (str.empty()) {
+    return {std::string{}};
+  }
   return str | std::views::split(delimiter) |
          std::views::transform([](const auto&& word) { return std::string(trim(std::string_view(word))); }) |
          std::ranges::to<std::vector<std::string>>();
@@ -60,9 +63,9 @@ constexpr std::span<const std::byte> asBytes(std::string_view str) noexcept { re
 [[nodiscard]] constexpr std::string urlDecode(std::string_view encoded_url, const bool plus_as_space) noexcept {
   std::string decoded_url;
   decoded_url.reserve(encoded_url.size());
-  std::size_t next{0};
+  long next{0};
   for (const auto& [index, character] : encoded_url | std::views::enumerate) {
-    if (character == '%' && index + 2 < encoded_url.size() && index >= next) {
+    if (character == '%' && index + 2 < std::ssize(encoded_url) && index >= next) {
       std::uint32_t value{0};
       const auto [ptr, ec] = std::from_chars(encoded_url.data() + index + 1, encoded_url.data() + index + 3, value, 16);
       if (ec == std::errc{} && ptr == encoded_url.data() + index + 3 && value <= 0x7f) {
@@ -72,7 +75,8 @@ constexpr std::span<const std::byte> asBytes(std::string_view str) noexcept { re
     } else if (plus_as_space && character == '+') {
       decoded_url.push_back(' ');
       next = index + 1;
-    } else if (index >= next) {
+    }
+    if (index >= next) {
       decoded_url.push_back(character);
       next = index + 1;
     }
