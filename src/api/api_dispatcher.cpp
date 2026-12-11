@@ -153,7 +153,8 @@ HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
       }
       const auto [content, body] =
         request_parser::contentTypeToReturn(content_type, toStatusText(HttpStatusCodes::NOT_FOUND));
-      return HttpResponse{.status_code = HttpStatusCodes::NOT_FOUND, .content_type = content, .body = body};
+      return HttpResponse{
+        .status_code = HttpStatusCodes::NOT_FOUND, .content_type = content, .headers = {}, .body = body};
     };
 
     const middleware::Next middleware{global_middleware_pipeline, terminator_handler};
@@ -163,11 +164,13 @@ HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
     lfl::log::error(logger, "Invalid Server Error: {}", e.what());
     return HttpResponse{.status_code = HttpStatusCodes::INTERNAL_SERVER_ERROR,
                         .content_type = "text/plain",
+                        .headers = {},
                         .body = "Internal Server Error"};
   } catch (...) {
     lfl::log::error(logger, "Unknown exception");
     return HttpResponse{.status_code = HttpStatusCodes::INTERNAL_SERVER_ERROR,
                         .content_type = "text/plain",
+                        .headers = {},
                         .body = "Internal Server Error"};
   }
 }
@@ -261,7 +264,7 @@ bool ApiDispatcher::matchDynamicRoute(const std::string_view uri, const std::vec
   std::size_t validate_parsed{0};
 
   for (const auto& [index, segment] : uri | std::views::split('/') | std::views::enumerate) {
-    if (index >= segments.size()) {
+    if (index >= std::ssize(segments)) {
       return false;
     }
 
