@@ -52,7 +52,7 @@ TEST_F(urlTest, GetUrlScheme_ExpectURLScheme) {
   EXPECT_EQ(url2->scheme, "https");
 }
 
-TEST_F(urlTest,GetUrlHost_ExpectURLHost) {
+TEST_F(urlTest, GetUrlHost_ExpectURLHost) {
   const auto url = restez::parseUrl("https://perdu.com");
   EXPECT_EQ(url->host, "perdu.com"sv);
   const auto url2 = restez::parseUrl("http://www.perdu.com");

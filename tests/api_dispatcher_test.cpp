@@ -11,7 +11,7 @@
 #include <utility>
 #include <vector>
 
-#include "restez/api_dispatcher.hpp"
+#include "../src/api/api_dispatcher.hpp"
 
 #include "restez/http_methods.h"
 #include "restez/http_request.h"
@@ -50,7 +50,7 @@ class ApiDispatcherSuite : public ::testing::Test {
 };
 
 TEST_F(ApiDispatcherSuite, DispatchRegisteredGet_ExpectCallbackResponse) {
-  restez::ApiDispatcher dispatcher;
+  restez::api::ApiDispatcher dispatcher;
   const auto* expected_request = static_cast<const restez::HttpRequest*>(nullptr);
 
   const auto& returned_dispatcher =
@@ -70,7 +70,7 @@ TEST_F(ApiDispatcherSuite, DispatchRegisteredGet_ExpectCallbackResponse) {
 }
 
 TEST_F(ApiDispatcherSuite, DispatchRegisteredMethods_ExpectMatchingMethodCallback) {
-  restez::ApiDispatcher dispatcher;
+  restez::api::ApiDispatcher dispatcher;
   dispatcher
     .registerGet("/resource",
                  [](const restez::HttpRequest&) { return makeResponse(restez::HttpStatusCodes::OK, "get"); })
@@ -105,7 +105,7 @@ TEST_F(ApiDispatcherSuite, DispatchRegisteredMethods_ExpectMatchingMethodCallbac
 }
 
 TEST_F(ApiDispatcherSuite, RegisterSameMethodAndUriTwice_ExpectException) {
-  restez::ApiDispatcher dispatcher;
+  restez::api::ApiDispatcher dispatcher;
 
   dispatcher.registerGet("/replace",
                          [](const restez::HttpRequest&) { return makeResponse(restez::HttpStatusCodes::OK, "first"); });
@@ -119,7 +119,7 @@ TEST_F(ApiDispatcherSuite, RegisterSameMethodAndUriTwice_ExpectException) {
 }
 
 TEST_F(ApiDispatcherSuite, DispatchUnknownRoute_ExpectNotFoundTextResponse) {
-  const restez::ApiDispatcher dispatcher;
+  const restez::api::ApiDispatcher dispatcher;
 
   const auto response = dispatcher.dispatch(makeRequest(restez::HttpMethod::GET, "/missing"));
 
@@ -129,7 +129,7 @@ TEST_F(ApiDispatcherSuite, DispatchUnknownRoute_ExpectNotFoundTextResponse) {
 }
 
 TEST_F(ApiDispatcherSuite, DispatchUnknownRouteWithJsonContentType_ExpectNotFoundJsonResponse) {
-  const restez::ApiDispatcher dispatcher;
+  const restez::api::ApiDispatcher dispatcher;
   const auto request =
     makeRequest(restez::HttpMethod::GET, "/missing", {{"content-type", {"application/json; charset=utf-8"}}});
 
@@ -141,7 +141,7 @@ TEST_F(ApiDispatcherSuite, DispatchUnknownRouteWithJsonContentType_ExpectNotFoun
 }
 
 TEST_F(ApiDispatcherSuite, DispatchUnsupportedMethod_ExpectMethodNotAllowedTextResponse) {
-  restez::ApiDispatcher dispatcher;
+  restez::api::ApiDispatcher dispatcher;
   dispatcher.registerGet("/resource",
                          [](const restez::HttpRequest&) { return makeResponse(restez::HttpStatusCodes::OK, "get"); });
 
@@ -162,7 +162,7 @@ TEST_F(ApiDispatcherSuite, TransparentStringHash_ExpectEqualHashForEquivalentStr
 }
 
 TEST_F(ApiDispatcherSuite, DispatchWithEmptyContentTypeHeader_ExpectNotFoundTextResponseWithoutCrash) {
-  const restez::ApiDispatcher dispatcher;
+  const restez::api::ApiDispatcher dispatcher;
   const auto request = makeRequest(restez::HttpMethod::GET, "/missing", {{"content-type", {}}});
 
   const auto response = dispatcher.dispatch(request);
@@ -173,7 +173,7 @@ TEST_F(ApiDispatcherSuite, DispatchWithEmptyContentTypeHeader_ExpectNotFoundText
 }
 
 TEST_F(ApiDispatcherSuite, DispatchThrowingCallback_ExpectInternalServerErrorResponse) {
-  restez::ApiDispatcher dispatcher;
+  restez::api::ApiDispatcher dispatcher;
   dispatcher.registerGet(
     "/throws", [](const restez::HttpRequest&) -> restez::HttpResponse { throw std::runtime_error("handler failure"); });
 
@@ -188,14 +188,14 @@ TEST_F(ApiDispatcherSuite, DispatchThrowingCallback_ExpectInternalServerErrorRes
 }
 
 TEST_F(ApiDispatcherSuite, RegisterNullCallback_ExpectInvalidArgument) {
-  restez::ApiDispatcher dispatcher;
+  restez::api::ApiDispatcher dispatcher;
 
   EXPECT_THROW(dispatcher.registerGet("/null", nullptr), std::invalid_argument);
   EXPECT_THROW(dispatcher.registerPost("/null", restez::ApiDispatcherCallback_t{}), std::invalid_argument);
 }
 
 TEST_F(ApiDispatcherSuite, DispatchCallbackThrowingNonStdException_ExpectInternalServerErrorResponse) {
-  restez::ApiDispatcher dispatcher;
+  restez::api::ApiDispatcher dispatcher;
   dispatcher.registerGet("/throws", [](const restez::HttpRequest&) -> restez::HttpResponse { throw 42; });
 
   const auto request = makeRequest(restez::HttpMethod::GET, "/throws");
@@ -207,7 +207,7 @@ TEST_F(ApiDispatcherSuite, DispatchCallbackThrowingNonStdException_ExpectInterna
 }
 
 TEST_F(ApiDispatcherSuite, DispatchUnregisteredMethodOnUnknownRoute_ExpectNotFound) {
-  restez::ApiDispatcher dispatcher;
+  restez::api::ApiDispatcher dispatcher;
   dispatcher.registerGet("/resource",
                          [](const restez::HttpRequest&) { return makeResponse(restez::HttpStatusCodes::OK, "get"); });
 
@@ -218,7 +218,7 @@ TEST_F(ApiDispatcherSuite, DispatchUnregisteredMethodOnUnknownRoute_ExpectNotFou
 }
 
 TEST_F(ApiDispatcherSuite, DispatchUnregisteredMethod_ExpectAllowHeaderListingRegisteredMethods) {
-  restez::ApiDispatcher dispatcher;
+  restez::api::ApiDispatcher dispatcher;
   dispatcher
     .registerGet("/resource",
                  [](const restez::HttpRequest&) { return makeResponse(restez::HttpStatusCodes::OK, "get"); })
@@ -233,7 +233,7 @@ TEST_F(ApiDispatcherSuite, DispatchUnregisteredMethod_ExpectAllowHeaderListingRe
 }
 
 TEST_F(ApiDispatcherSuite, RegisterSameMethodTwice_ExpectAllowHeaderWithoutDuplicates) {
-  restez::ApiDispatcher dispatcher;
+  restez::api::ApiDispatcher dispatcher;
   dispatcher.registerGet("/resource",
                          [](const restez::HttpRequest&) { return makeResponse(restez::HttpStatusCodes::OK, "first"); });
 
@@ -250,7 +250,7 @@ TEST_F(ApiDispatcherSuite, RegisterSameMethodTwice_ExpectAllowHeaderWithoutDupli
 }
 
 TEST_F(ApiDispatcherSuite, RegisterNullCallback_ExpectMethodNotAddedToAllowHeader) {
-  restez::ApiDispatcher dispatcher;
+  restez::api::ApiDispatcher dispatcher;
   dispatcher.registerGet("/resource",
                          [](const restez::HttpRequest&) { return makeResponse(restez::HttpStatusCodes::OK, "get"); });
   EXPECT_THROW(dispatcher.registerPost("/resource", nullptr), std::invalid_argument);
@@ -263,13 +263,13 @@ TEST_F(ApiDispatcherSuite, RegisterNullCallback_ExpectMethodNotAddedToAllowHeade
 }
 
 // TEST_F(ApiDispatcherSuite, MoveConstructDispatcher_ExpectRoutesDispatchedByNewInstance) {
-//   restez::ApiDispatcher source;
+//   restez::api::ApiDispatcher source;
 //   source.registerGet("/health", [](const restez::HttpRequest&) {
 //     return makeResponse(restez::HttpStatusCodes::OK, "moved");
 //   });
 //
 //   // methods_ stores references to the member maps; after a move they must refer to the new instance's maps.
-//   const restez::ApiDispatcher moved{std::move(source)};
+//   const restez::api::ApiDispatcher moved{std::move(source)};
 //   const auto response = moved.dispatch(makeRequest(restez::HttpMethod::GET, "/health"));
 //
 //   EXPECT_EQ(response.status_code, restez::HttpStatusCodes::OK);

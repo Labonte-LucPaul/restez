@@ -35,14 +35,14 @@ include_directories(./include)
 
 
 set(SRC
-        src/url.cpp
+        src/request_parser/url.cpp
         src/request_parser/parse_http.cpp
         src/net/client_handler.cpp
         src/net/event_loop.cpp
         src/net/server.cpp
         src/net/server.hpp
         src/net/reusable_port_listener.cpp
-        src/serve.cpp
+        src/net/serve.cpp
         src/request_parser/serialize_http_response.cpp
         src/request_parser/serialize_http_response.hpp
         src/api/api_dispatcher.cpp
@@ -55,6 +55,8 @@ set(SRC
         src/middleware/next.cpp
         src/middleware/next.hpp
         src/middleware/middleware.cpp
+        src/api/api.cpp
+        include/restez/api.hpp
 )
 
 set(SRC_APP

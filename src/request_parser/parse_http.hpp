@@ -34,14 +34,13 @@ enum class ParseHttpError : std::uint16_t {
 using SplittedRequest = std::vector<std::string>;
 
 class ParseHttp final {
-   public:
-   ParseHttp() = default;
-   ~ParseHttp() = default;
+ public:
+  ParseHttp() = default;
+  ~ParseHttp() = default;
 
   [[nodiscard]] static std::expected<HttpRequest, ParseHttpError> parseHttp(std::string_view raw_http) noexcept;
 };
 
-} // namespace restez::request_parser
-
+}  // namespace restez::request_parser
 
 #endif  // RESTEZ_PARSE_HTTP_HPP

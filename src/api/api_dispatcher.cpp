@@ -2,7 +2,7 @@
 // Created by luc on 2026-11-16.
 //
 
-#include "../../include/restez/api_dispatcher.hpp"
+#include "api_dispatcher.hpp"
 
 #include <algorithm>
 #include <format>
@@ -26,7 +26,7 @@ namespace {
 [[nodiscard]] constexpr bool isDynamicPattern(const std::string_view pattern) noexcept { return pattern.contains('{'); }
 }  // namespace
 
-namespace restez {
+namespace restez::api {
 using utility::urlDecode;
 
 ApiDispatcher::ApiDispatcher(std::shared_ptr<lfl::Log4LibBase> logger) : logger(std::move(logger)) {}
@@ -300,4 +300,4 @@ void ApiDispatcher::purgeExpired() const {
   }
 }
 
-}  // namespace restez
+}  // namespace restez::api

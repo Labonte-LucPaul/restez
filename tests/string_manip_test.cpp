@@ -21,17 +21,11 @@ TEST_F(StringManipSuite, TrimSurroundingWhitespace_ExpectTrimmedView) {
   EXPECT_EQ(trim(" \t\r\n hello world \n\t "), "hello world");
 }
 
-TEST_F(StringManipSuite, TrimWhitespaceOnly_ExpectEmptyView) {
-  EXPECT_TRUE(trim(" \t\r\n ").empty());
-}
+TEST_F(StringManipSuite, TrimWhitespaceOnly_ExpectEmptyView) { EXPECT_TRUE(trim(" \t\r\n ").empty()); }
 
-TEST_F(StringManipSuite, TrimNoWhitespace_ExpectSameText) {
-  EXPECT_EQ(trim("hello"), "hello");
-}
+TEST_F(StringManipSuite, TrimNoWhitespace_ExpectSameText) { EXPECT_EQ(trim("hello"), "hello"); }
 
-TEST_F(StringManipSuite, ToLowerMixedCase_ExpectLowercaseString) {
-  EXPECT_EQ(toLower("HeLLo-123"), "hello-123");
-}
+TEST_F(StringManipSuite, ToLowerMixedCase_ExpectLowercaseString) { EXPECT_EQ(toLower("HeLLo-123"), "hello-123"); }
 
 TEST_F(StringManipSuite, SplitHalfWithDelimiter_ExpectFirstTwoParts) {
   const auto [first, second] = splitHalf("alpha:beta:gamma", ":");

@@ -34,7 +34,7 @@ restez::net::ScopedTask acceptLoop(restez::net::EventLoop& loop, int server_sock
 namespace restez::net {
 Server::Server() noexcept : port_(80), worker_count_(std::thread::hardware_concurrency()) {}
 Server::Server(const std::uint16_t port, const unsigned int worker_count,
-               std::shared_ptr<const ApiDispatcher> dispatcher)
+               std::shared_ptr<const api::ApiDispatcher> dispatcher)
   : port_(port),
     worker_count_(worker_count),
     dispatcher_(std::move(dispatcher)) {}

@@ -26,7 +26,9 @@ struct AsyncRead {
     return received_size >= 0 || (errno != EAGAIN && errno != EWOULDBLOCK);
   }
 
-  void await_suspend(const std::coroutine_handle<> handle) const noexcept { loop.arm(socket_fd, EPOLLIN, handle, timeout); }
+  void await_suspend(const std::coroutine_handle<> handle) const noexcept {
+    loop.arm(socket_fd, EPOLLIN, handle, timeout);
+  }
 
   ssize_t await_resume() noexcept {
     if (loop.consumeTimeout(socket_fd)) {

@@ -6,7 +6,8 @@
 #define RESTEZ_SERVE_HPP
 #include <memory>
 
-#include "api_dispatcher.hpp"
+#include "../../src/api/api_dispatcher.hpp"
+#include "api.hpp"
 
 namespace restez {
 namespace net {
@@ -16,7 +17,7 @@ class Server;
 class Serve final {
  public:
   Serve() = delete;
-  Serve(std::uint16_t port, unsigned int thread_count, std::shared_ptr<const ApiDispatcher> dispatcher);
+  Serve(std::uint16_t port, unsigned int thread_count, const std::shared_ptr<const Api> &api);
   ~Serve();
   void run() const;
   void stop() const;

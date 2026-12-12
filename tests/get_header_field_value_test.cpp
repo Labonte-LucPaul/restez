@@ -7,8 +7,7 @@ using restez::request_parser::getHeaderFieldValue;
 class GetHeaderFieldValueSuite : public ::testing::Test {};
 
 TEST_F(GetHeaderFieldValueSuite, ExistingHeader_ExpectValue) {
-  constexpr std::string_view request{
-    "GET / HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\n\r\n"};
+  constexpr std::string_view request{"GET / HTTP/1.1\r\nHost: example.com\r\nContent-Type: application/json\r\n\r\n"};
 
   const auto result = getHeaderFieldValue(request, "Content-Type");
 
@@ -69,8 +68,7 @@ TEST_F(GetHeaderFieldValueSuite, MissingHeader_ExpectEmptyString) {
 }
 
 TEST_F(GetHeaderFieldValueSuite, SimilarHeaderNamesAreIgnored_ExpectEmptyString) {
-  constexpr std::string_view request{
-    "GET / HTTP/1.1\r\nX-Connection: close\r\nProxy-Connection: close\r\n\r\n"};
+  constexpr std::string_view request{"GET / HTTP/1.1\r\nX-Connection: close\r\nProxy-Connection: close\r\n\r\n"};
 
   const auto result = getHeaderFieldValue(request, "Connection");
 
@@ -79,8 +77,7 @@ TEST_F(GetHeaderFieldValueSuite, SimilarHeaderNamesAreIgnored_ExpectEmptyString)
 }
 
 TEST_F(GetHeaderFieldValueSuite, MalformedHeaderLineIsSkipped_ExpectLaterValue) {
-  constexpr std::string_view request{
-    "GET / HTTP/1.1\r\nMalformedHeaderLine\r\nContent-Length: 64\r\n\r\n"};
+  constexpr std::string_view request{"GET / HTTP/1.1\r\nMalformedHeaderLine\r\nContent-Length: 64\r\n\r\n"};
 
   const auto result = getHeaderFieldValue(request, "Content-Length");
 
@@ -98,8 +95,7 @@ TEST_F(GetHeaderFieldValueSuite, StartLineLooksLikeHeader_ExpectSkipped) {
 }
 
 TEST_F(GetHeaderFieldValueSuite, DuplicateHeaders_ExpectFirstValue) {
-  constexpr std::string_view request{
-    "GET / HTTP/1.1\r\nAccept: text/plain\r\nAccept: application/json\r\n\r\n"};
+  constexpr std::string_view request{"GET / HTTP/1.1\r\nAccept: text/plain\r\nAccept: application/json\r\n\r\n"};
 
   const auto result = getHeaderFieldValue(request, "Accept");
 

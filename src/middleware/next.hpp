@@ -22,7 +22,6 @@ using MiddlewarePtr_t = std::shared_ptr<const Middleware_t>;
 
 class Next final {
  public:
-
   Next() = default;
   Next(std::span<const MiddlewarePtr_t> chain, const ApiDispatcherCallback_t& terminator) noexcept;
   ~Next() noexcept = default;
