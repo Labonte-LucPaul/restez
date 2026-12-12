@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
-#include <restez/http_response.hpp>
 #include <restez/http_status_codes.h>
+#include <restez/http_response.hpp>
 
 #include "../src/request_parser/serialize_http_response.hpp"
 

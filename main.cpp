@@ -1,7 +1,5 @@
 #include <iostream>
 
-#include "restez/serve.hpp"
-
 #include <sys/signalfd.h>
 #include <chrono>
 #include <csignal>
@@ -10,14 +8,9 @@
 #include <string>
 #include <string_view>
 
-#include "restez/api_dispatcher.hpp"
-#include "restez/http_request.h"
-#include "restez/http_response.hpp"
-#include "restez/http_status_codes.h"
-
 #include <log4lib/log4libbase.hpp>
 
-#include "restez/middleware.hpp"
+#include "restez/restez.h"
 
 using namespace std::chrono_literals;
 
@@ -45,7 +38,7 @@ int main() {
   auto logger = lfl::Logger::get("restez-app");
   logger->setMinimalLogLevel(lfl::LogLevel::DEBUG);
 
-  auto dispatcher = std::make_shared<restez::ApiDispatcher>(logger);
+  auto dispatcher = std::make_shared<restez::Api>(logger);
 
   dispatcher->registerGet("/", [](const restez::HttpRequest&) {
     return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,

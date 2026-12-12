@@ -22,15 +22,15 @@ int ReusablePortListener::create(const std::uint16_t port) noexcept {
   address.sin_port = htons(port);
   address.sin_addr.s_addr = htonl(INADDR_ANY);
 
-  if(bind(socket_fd, reinterpret_cast<sockaddr*>(&address), sizeof(address)) < 0) {
+  if (bind(socket_fd, reinterpret_cast<sockaddr*>(&address), sizeof(address)) < 0) {
     assert(false && "Reusable Port Listener Bind");
-    //std::terminate();
+    // std::terminate();
   }
   if (listen(socket_fd, SOMAXCONN) < 0) {
     assert(false && "Reusable Port Listener");
-    //std::terminate();
+    // std::terminate();
   }
   return socket_fd;
 }
 
-} // restez::net
+}  // namespace restez::net

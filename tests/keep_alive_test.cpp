@@ -8,8 +8,10 @@
 
 using restez::request_parser::keepAlive;
 
-constexpr auto HTTP11_NO_CONNECTION{"GET / HTTP/1.1\r\nHost: perdu.com\r\nUser-Agent: curl/8.14.1\r\nAccept: */*\r\n\r\n"};
-constexpr auto HTTP10_NO_CONNECTION{"GET / HTTP/1.0\r\nHost: perdu.com\r\nUser-Agent: curl/8.14.1\r\nAccept: */*\r\n\r\n"};
+constexpr auto HTTP11_NO_CONNECTION{
+  "GET / HTTP/1.1\r\nHost: perdu.com\r\nUser-Agent: curl/8.14.1\r\nAccept: */*\r\n\r\n"};
+constexpr auto HTTP10_NO_CONNECTION{
+  "GET / HTTP/1.0\r\nHost: perdu.com\r\nUser-Agent: curl/8.14.1\r\nAccept: */*\r\n\r\n"};
 constexpr auto HTTP11_CONNECTION_CLOSE{"GET / HTTP/1.1\r\nHost: perdu.com\r\nConnection: close\r\n\r\n"};
 constexpr auto HTTP11_CONNECTION_CLOSE_MIXED_CASE{"GET / HTTP/1.1\r\nHost: perdu.com\r\nConnection: ClOsE\r\n\r\n"};
 constexpr auto HTTP11_CONNECTION_KEEP_ALIVE{"GET / HTTP/1.1\r\nHost: perdu.com\r\nConnection: keep-alive\r\n\r\n"};
@@ -20,13 +22,16 @@ constexpr auto HTTP10_CONNECTION_KEEP_ALIVE_MIXED_CASE{
 constexpr auto HTTP11_LOWERCASE_HEADER_NAME_CLOSE{"GET / HTTP/1.1\r\nHost: perdu.com\r\nconnection: close\r\n\r\n"};
 constexpr auto HTTP10_UPPERCASE_HEADER_NAME_KEEP_ALIVE{
   "GET / HTTP/1.0\r\nHost: perdu.com\r\nCONNECTION: keep-alive\r\n\r\n"};
-constexpr auto HTTP11_CONNECTION_CLOSE_WHITESPACE{"GET / HTTP/1.1\r\nHost: perdu.com\r\nConnection: \t close \t\r\n\r\n"};
-constexpr auto HTTP10_CONNECTION_KEEP_ALIVE_NO_SPACE{"GET / HTTP/1.0\r\nHost: perdu.com\r\nConnection:keep-alive\r\n\r\n"};
+constexpr auto HTTP11_CONNECTION_CLOSE_WHITESPACE{
+  "GET / HTTP/1.1\r\nHost: perdu.com\r\nConnection: \t close \t\r\n\r\n"};
+constexpr auto HTTP10_CONNECTION_KEEP_ALIVE_NO_SPACE{
+  "GET / HTTP/1.0\r\nHost: perdu.com\r\nConnection:keep-alive\r\n\r\n"};
 constexpr auto HTTP11_CONNECTION_UNKNOWN_TOKEN{"GET / HTTP/1.1\r\nHost: perdu.com\r\nConnection: upgrade\r\n\r\n"};
 constexpr auto HTTP10_CONNECTION_UNKNOWN_TOKEN{"GET / HTTP/1.0\r\nHost: perdu.com\r\nConnection: upgrade\r\n\r\n"};
 constexpr auto HTTP11_CONNECTION_EMPTY{"GET / HTTP/1.1\r\nHost: perdu.com\r\nConnection:\r\n\r\n"};
 constexpr auto HTTP10_CONNECTION_EMPTY{"GET / HTTP/1.0\r\nHost: perdu.com\r\nConnection:\r\n\r\n"};
-constexpr auto HTTP11_CONNECTION_LIST_WITH_CLOSE{"GET / HTTP/1.1\r\nHost: perdu.com\r\nConnection: Upgrade, close\r\n\r\n"};
+constexpr auto HTTP11_CONNECTION_LIST_WITH_CLOSE{
+  "GET / HTTP/1.1\r\nHost: perdu.com\r\nConnection: Upgrade, close\r\n\r\n"};
 constexpr auto HTTP10_CONNECTION_LIST_WITH_KEEP_ALIVE{
   "GET / HTTP/1.0\r\nHost: perdu.com\r\nConnection: keep-alive, Upgrade\r\n\r\n"};
 constexpr auto HTTP11_SIMILAR_HEADER_NAME{

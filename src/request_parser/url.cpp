@@ -2,14 +2,14 @@
 // Created by luc on 2026-10-30.
 //
 
-#include "../include/restez/url.hpp"
+#include "../../include/restez/url.hpp"
 
 #include <ostream>
 #include <ranges>
 #include <string>
 #include <string_view>
 
-#include "utility/string_manip.h"
+#include "../utility/string_manip.h"
 
 namespace restez {
 using utility::urlDecode;

@@ -10,14 +10,14 @@
 #include <thread>
 #include <vector>
 
-#include "restez/api_dispatcher.hpp"
+#include "../api/api_dispatcher.hpp"
 
 namespace restez::net {
 
 class Server final {
  public:
   Server() noexcept;
-  Server(std::uint16_t port, unsigned int worker_count, std::shared_ptr<const ApiDispatcher> dispatcher);
+  Server(std::uint16_t port, unsigned int worker_count, std::shared_ptr<const api::ApiDispatcher> dispatcher);
   ~Server() noexcept;
 
   void run();
@@ -26,7 +26,7 @@ class Server final {
  private:
   std::uint16_t port_;
   unsigned int worker_count_;
-  std::shared_ptr<const ApiDispatcher> dispatcher_{nullptr};
+  std::shared_ptr<const api::ApiDispatcher> dispatcher_{nullptr};
   std::vector<std::jthread> workers_;
   std::atomic_bool shutdown_{false};
 };

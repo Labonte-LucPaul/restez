@@ -4,10 +4,9 @@
 
 #ifndef RESTEZ_HTTP_RESPONSE_HPP
 #define RESTEZ_HTTP_RESPONSE_HPP
-#include <cstdint>
+#include <restez/http_status_codes.h>
 #include <map>
 #include <string>
-#include <restez/http_status_codes.h>
 
 namespace restez {
 

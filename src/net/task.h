@@ -14,7 +14,7 @@ struct DetachedTask {
   struct promise_type {
     DetachedTask get_return_object() noexcept { return {}; }
     std::suspend_never initial_suspend() noexcept { return {}; }
-    std::suspend_never final_suspend() noexcept { return {}; } // Autodestruction
+    std::suspend_never final_suspend() noexcept { return {}; }  // Autodestruction
     void unhandled_exception() noexcept { std::terminate(); }
     void return_void() noexcept {}
   };
@@ -22,12 +22,14 @@ struct DetachedTask {
 
 struct [[nodiscard]] ScopedTask {
   struct promise_type {
-    ScopedTask get_return_object() noexcept { return ScopedTask{std::coroutine_handle<promise_type>::from_promise(*this)}; };
+    ScopedTask get_return_object() noexcept {
+      return ScopedTask{std::coroutine_handle<promise_type>::from_promise(*this)};
+    };
     std::suspend_never initial_suspend() noexcept { return {}; };
     std::suspend_always final_suspend() noexcept { return {}; };
     void unhandled_exception() noexcept {
       assert(false && "Task");
-      //std::terminate();
+      // std::terminate();
     };
     void return_void() noexcept {}
   };
@@ -38,7 +40,9 @@ struct [[nodiscard]] ScopedTask {
   ScopedTask(ScopedTask&& other) noexcept : handle(std::exchange(other.handle, nullptr)) {}
   ScopedTask& operator=(const ScopedTask&) = delete;
 
-  ~ScopedTask() { if (handle) handle.destroy(); }
+  ~ScopedTask() {
+    if (handle) handle.destroy();
+  }
 };
 }  // namespace restez::net
 #endif  // RESTEZ_NET_TASK_H

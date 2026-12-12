@@ -17,15 +17,14 @@ constexpr auto HTTP_GET_NO_CONTENT_LENGTH{
   "GET / HTTP/1.1\r\nHost: perdu.com\r\nUser-Agent: curl/8.14.1\r\nAccept: */*\r\n\r\n"};
 constexpr auto HTTP_POST_CONTENT_LENGTH{
   "POST / HTTP/1.1\r\nHost: perdu.com\r\nContent-Type: application/json\r\nContent-Length: 345\r\n\r\n"};
-constexpr auto HTTP_POST_CONTENT_LENGTH_LOWERCASE{
-  "POST / HTTP/1.1\r\nHost: perdu.com\r\ncontent-length: 42\r\n\r\n"};
-constexpr auto HTTP_POST_CONTENT_LENGTH_MIXED_CASE{
-  "POST / HTTP/1.1\r\nHost: perdu.com\r\ncOnTeNt-LeNgTh: 17\r\n\r\n"};
+constexpr auto HTTP_POST_CONTENT_LENGTH_LOWERCASE{"POST / HTTP/1.1\r\nHost: perdu.com\r\ncontent-length: 42\r\n\r\n"};
+constexpr auto HTTP_POST_CONTENT_LENGTH_MIXED_CASE{"POST / HTTP/1.1\r\nHost: perdu.com\r\ncOnTeNt-LeNgTh: 17\r\n\r\n"};
 constexpr auto HTTP_POST_CONTENT_LENGTH_NO_SPACE{"POST / HTTP/1.1\r\nHost: perdu.com\r\nContent-Length:128\r\n\r\n"};
 constexpr auto HTTP_POST_CONTENT_LENGTH_SURROUNDING_WHITESPACE{
   "POST / HTTP/1.1\r\nHost: perdu.com\r\nContent-Length: \t 256 \t \r\n\r\n"};
 constexpr auto HTTP_POST_CONTENT_LENGTH_ZERO{"POST / HTTP/1.1\r\nHost: perdu.com\r\nContent-Length: 0\r\n\r\n"};
-constexpr auto HTTP_POST_CONTENT_LENGTH_FIRST_HEADER{"POST / HTTP/1.1\r\nContent-Length: 12\r\nHost: perdu.com\r\n\r\n"};
+constexpr auto HTTP_POST_CONTENT_LENGTH_FIRST_HEADER{
+  "POST / HTTP/1.1\r\nContent-Length: 12\r\nHost: perdu.com\r\n\r\n"};
 constexpr auto HTTP_POST_CONTENT_LENGTH_WITH_BODY{
   "POST / HTTP/1.1\r\nHost: perdu.com\r\nContent-Length: 18\r\n\r\n{\"data\": \"ABC123\"}"};
 constexpr auto HTTP_POST_CONTENT_LENGTH_EMPTY{"POST / HTTP/1.1\r\nHost: perdu.com\r\nContent-Length:\r\n\r\n"};
@@ -39,7 +38,8 @@ constexpr auto HTTP_POST_CONTENT_LENGTH_NEGATIVE{"POST / HTTP/1.1\r\nHost: perdu
 constexpr auto HTTP_POST_CONTENT_LENGTH_PLUS_SIGN{"POST / HTTP/1.1\r\nHost: perdu.com\r\nContent-Length: +5\r\n\r\n"};
 constexpr auto HTTP_POST_CONTENT_LENGTH_MULTIPLE_VALUES{
   "POST / HTTP/1.1\r\nHost: perdu.com\r\nContent-Length: 10, 10\r\n\r\n"};
-constexpr auto HTTP_POST_CONTENT_LENGTH_INNER_SPACE{"POST / HTTP/1.1\r\nHost: perdu.com\r\nContent-Length: 1 0\r\n\r\n"};
+constexpr auto HTTP_POST_CONTENT_LENGTH_INNER_SPACE{
+  "POST / HTTP/1.1\r\nHost: perdu.com\r\nContent-Length: 1 0\r\n\r\n"};
 constexpr auto HTTP_POST_CONTENT_LENGTH_OVERFLOW{
   "POST / HTTP/1.1\r\nHost: perdu.com\r\nContent-Length: 999999999999999999999999999999\r\n\r\n"};
 constexpr auto HTTP_POST_CONTENT_LENGTH_TOO_LARGE{

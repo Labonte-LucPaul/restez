@@ -18,26 +18,12 @@
 
 #include <log4lib/log4libbase.hpp>
 
-#include "../../src/middleware/next.hpp"
-#include "http_methods.h"
-#include "http_request.h"
+#include "../../include/restez/http_methods.h"
+#include "../../include/restez/http_request.h"
+#include "../include/restez/api_types.h"
+#include "../middleware/next.hpp"
 
-namespace restez {
-struct HttpRequest;
-struct HttpResponse;
-
-using ApiDispatcherCallback_t = std::move_only_function<HttpResponse(const HttpRequest&) const>;
-
-struct TransparentStringHash {
-  using is_transparent = void;
-  std::size_t operator()(const std::string_view s) const noexcept { return std::hash<std::string_view>{}(s); }
-};
-
-struct ApiOptions final {
-  const std::optional<std::chrono::milliseconds> timeout{std::nullopt};
-  const std::optional<std::chrono::microseconds> expires_in{std::nullopt};
-  const std::vector<middleware::MiddlewarePtr_t> middlewares{};
-};
+namespace restez::api {
 
 class ApiDispatcher final {
   struct RouteEntry {
@@ -119,6 +105,6 @@ class ApiDispatcher final {
   mutable std::vector<std::shared_ptr<const middleware::Middleware_t>> middlewares_{};
 };
 
-}  // namespace restez
+}  // namespace restez::api
 
 #endif  // RESTEZ_API_DISPATCHER_HPP
