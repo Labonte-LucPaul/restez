@@ -16,6 +16,7 @@
 
 #include "../request_parser/serialize_http_response.hpp"
 #include "../utility/string_manip.h"
+#include "../utility/uri_utility.h"
 #include "restez/http_methods.h"
 #include "restez/http_request.h"
 #include "restez/http_response.hpp"
@@ -89,13 +90,6 @@ std::optional<std::chrono::milliseconds> ApiDispatcher::getRequestTimeout(const 
 HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
   const std::string& uri = request.header.url.path;
 
-  // TODO This is duplicated, must make a common function
-  std::string_view content_type{"text/plain"};
-  if (const auto it = request.body.request_metadata.find("content-type");
-      it != request.body.request_metadata.end() && !it->second.empty()) {
-    content_type = it->second.front();
-  }
-
   try {
     std::shared_ptr<const ApiDispatcherCallback_t> active_callback{nullptr};
     std::vector<std::shared_ptr<const middleware::Middleware_t>> global_middleware_pipeline;
@@ -135,7 +129,7 @@ HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
     if (purge_expired) {
       purgeExpired();
     }
-
+    const std::string content_type = utility::getContentType(request);
     const ApiDispatcherCallback_t terminator_handler = [this, &active_callback, &uri, api_middleware_pipeline,
                                                         content_type](const HttpRequest& req) {
       if (active_callback != nullptr) {
