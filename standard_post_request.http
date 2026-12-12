@@ -45,9 +45,11 @@ POST http://localhost:6969/items
 Content-Length: 999999999
 
 > {%
+
     client.test("Request executed successfully", function() {
         client.assert(response.status === 413, "Response status is not 413");
     });
+
 %}
 
 ###
@@ -59,7 +61,9 @@ Content-Length: 999999999
 GET http://localhost:6969/FrontPage
 
 ###
+GET http://localhost:6969/%46rontPage
 
+###
 # Request @connection-timeout
 # {
 #  printf "POST /items HTTP/1.1\r\nHost: localhost:6969\r\nContent-Length: 50\r\n\r\n"
@@ -80,9 +84,11 @@ GET http://localhost:6969/dynamic/John%20Doe
 ###
 
 GET http://localhost:6969/health
+
 ###
 
 GET http://localhost:6969/login
+
 ###
 
 GET http://localhost:6969/user/bob

@@ -61,11 +61,6 @@ std::optional<T> Url::queryParameterAs(const std::string_view key) const noexcep
   return std::nullopt;
 }
 
-/*
- * /FrontPage/, //FrontPage and /%46rontPage all miss the /FrontPage route.
- * Today that only causes a 404, but it becomes a bypass as soon as someone
- * adds per-route checks such as auth or rate limits. Normalise the path.
- */
 [[nodiscard]] std::expected<Url, UrlError> parseUrl(std::string_view url) noexcept;
 
 }  // namespace restez

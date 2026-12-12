@@ -40,6 +40,10 @@ constexpr auto HTTP_MULTIPLE_ACCEPT{
 constexpr auto HTTP_MULTIPLE_ACCEPT_ONE_LINE{
   "GET / HTTP/1.1\r\nHost: perdu.com\r\nUser-Agent: curl/8.14.1\r\nAccept: application/json,"
   "application/xml,text/html\r\n\r\n"};
+constexpr auto HTTP_GET_ENCODED_URI{
+  "GET /%46rontPage HTTP/1.1\r\nHost: perdu.com\r\nUser-Agent: curl/8.14.1\r\nAccept: */*\r\n\r\n"};
+constexpr auto HTTP_GET_TRAILING_SLASH_URI{
+  "GET /FrontPage/ HTTP/1.1\r\nHost: perdu.com\r\nUser-Agent: curl/8.14.1\r\nAccept: */*\r\n\r\n"};
 
 class ParseHttpSuite : public ::testing::Test {};
 
@@ -174,4 +178,20 @@ TEST_F(ParseHttpSuite, ParseMultipleAcceptHeadersOneLine_ExpectMultipleAcceptVal
   EXPECT_EQ(result->header.accept[0], "application/json");
   EXPECT_EQ(result->header.accept[1], "application/xml");
   EXPECT_EQ(result->header.accept[2], "text/html");
+}
+
+TEST_F(ParseHttpSuite, ParseEncodedUri_ExpectMatch) {
+  const auto result = restez::request_parser::ParseHttp::parseHttp(HTTP_GET_ENCODED_URI);
+  ASSERT_TRUE(result);
+  EXPECT_EQ(result->header.method, restez::HttpMethod::GET);
+  EXPECT_EQ(result->header.url, "/FrontPage");
+  EXPECT_EQ(result->header.version, "HTTP/1.1");
+}
+
+TEST_F(ParseHttpSuite, ParseTrailerSlashdUri_ExpectMatch) {
+  const auto result = restez::request_parser::ParseHttp::parseHttp(HTTP_GET_TRAILING_SLASH_URI);
+  ASSERT_TRUE(result);
+  EXPECT_EQ(result->header.method, restez::HttpMethod::GET);
+  EXPECT_EQ(result->header.url, "/FrontPage");
+  EXPECT_EQ(result->header.version, "HTTP/1.1");
 }
