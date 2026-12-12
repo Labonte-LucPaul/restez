@@ -47,7 +47,7 @@ std::expected<HttpRequest, ParseHttpError> ParseHttp::parseHttp(std::string_view
   if (!method) {
     return std::unexpected(ParseHttpError::INVALID_METHOD);
   }
-  const std::string target{req_parts.at(1)};
+  const std::string target{utility::urlDecode(req_parts.at(1), false)};
   const std::string version{req_parts.at(2)};
 
   // Rest of header

@@ -61,6 +61,9 @@ std::expected<Url, UrlError> parseUrl(const std::string_view url) noexcept {
   } else {
     authority = remaining.substr(0, path_start);
     path = remaining.substr(path_start);
+    if (path.ends_with('/') && path.size() > 1) {
+      path.pop_back();
+    }
   }
 
   if (authority.empty()) {
