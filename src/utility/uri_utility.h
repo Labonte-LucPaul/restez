@@ -20,5 +20,18 @@ constexpr std::string getContentType(const HttpRequest& request) {
   return content_type;
 }
 
+[[nodiscard]] constexpr std::string joinRoutePaths(std::string_view prefix, std::string_view path) {
+  while (prefix.starts_with('/')) prefix.remove_prefix(1);
+  while (prefix.ends_with('/')) prefix.remove_suffix(1);
+  while (path.starts_with('/')) path.remove_prefix(1);
+  while (path.ends_with('/')) path.remove_suffix(1);
+
+  if (prefix.empty() && path.empty()) return "/";
+  if (prefix.empty()) return "/" + std::string(path);
+  if (path.empty()) return "/" + std::string(prefix);
+
+  return "/" + std::string(prefix) + "/" + std::string(path);
+}
+
 }  // namespace restez::utility
 #endif  // RESTEZ_URI_UTILITY_H
