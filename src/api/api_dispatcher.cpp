@@ -10,6 +10,7 @@
 #include <ranges>
 #include <string>
 #include <string_view>
+#include <syncstream>
 #include <utility>
 
 #include <log4lib/log4lib.hpp>
@@ -17,6 +18,7 @@
 #include "../request_parser/serialize_http_response.hpp"
 #include "../utility/string_manip.h"
 #include "../utility/uri_utility.h"
+#include "api_group_impl.hpp"
 #include "restez/http_methods.h"
 #include "restez/http_request.h"
 #include "restez/http_response.hpp"
@@ -108,6 +110,21 @@ HttpResponse ApiDispatcher::dispatch(HttpRequest request) const {
             active_callback = it->second.callback;
             api_middleware_pipeline = it->second.middlewares_;
           } else {
+            std::osyncstream(std::cerr) << "[DEBUG] uri.size()=" << uri.size() << " bytes:";
+            for (unsigned char c : uri) {
+              std::osyncstream(std::cerr) << " " << std::hex << static_cast<int>(c);
+            }
+            std::osyncstream(std::cerr) << std::dec << "\n";
+
+            for (const auto& [k, _] : entry->map) {
+              if (k.find("login") != std::string::npos) {
+                std::osyncstream(std::cerr) << "  - key.size()=" << k.size() << " bytes:";
+                for (unsigned char c : k) {
+                  std::osyncstream(std::cerr) << " " << std::hex << static_cast<int>(c);
+                }
+                std::osyncstream(std::cerr) << std::dec << "\n";
+              }
+            }
             purge_expired = true;
           }
         } else {
@@ -177,6 +194,10 @@ ApiDispatcher& ApiDispatcher::registerMiddlewareNode(middleware::Middleware_t mi
   std::unique_lock lock{mutex_};
   middlewares_.emplace_back(middleware_ptr);
   return *this;
+}
+
+ApiGroupImpl ApiDispatcher::group(const std::string& prefix, const ApiOptions& group_options) {
+  return ApiGroupImpl{*this, prefix, group_options};
 }
 
 void ApiDispatcher::registerApi(const HttpMethod& method, std::string uri, ApiDispatcherCallback_t callback,

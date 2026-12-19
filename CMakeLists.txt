@@ -9,7 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-include("./cmake/generatedoc.cmake")
+#include("./cmake/generatedoc.cmake")
 
 include(FetchContent)
 FetchContent_Declare(
@@ -57,6 +57,8 @@ set(SRC
         src/middleware/middleware.cpp
         src/api/api.cpp
         include/restez/api.hpp
+        src/api/api_group_impl.cpp
+        src/api/api_group_impl.hpp
 )
 
 set(SRC_APP

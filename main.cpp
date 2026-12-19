@@ -144,6 +144,28 @@ int main() {
     //.registerMiddlewareNode(restez::middleware::bearerAuth("secret-token", {"/health", "/login"})0)
     ;
 
+  auto v1 = dispatcher->group("/v1");
+  v1.registerGet("/health", [](const restez::HttpRequest&) {
+    return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
+                                .content_type = "application/json",
+                                .headers = {},
+                                .body = R"({"health": "ok"})"};
+  });
+
+  auto admin = v1.group("/admin");
+  admin.registerGet("/login", [](const restez::HttpRequest&) {
+    return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
+                                .content_type = "application/json",
+                                .headers = {},
+                                .body = R"({"login": "ok"})"};
+  });
+  admin.registerGet("/logout", [](const restez::HttpRequest&) {
+    return restez::HttpResponse{.status_code = restez::HttpStatusCodes::OK,
+                                .content_type = "application/json",
+                                .headers = {},
+                                .body = R"({"status": "ok"})"};
+  });
+
   restez::Serve serve{6969, 1, dispatcher};
   serve.run();
 

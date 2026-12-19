@@ -25,6 +25,8 @@
 
 namespace restez::api {
 
+class ApiGroupImpl;
+
 class ApiDispatcher final {
   struct RouteEntry {
     std::shared_ptr<const ApiDispatcherCallback_t> callback{nullptr};
@@ -86,6 +88,8 @@ class ApiDispatcher final {
   HttpResponse dispatch(HttpRequest request) const;
 
   ApiDispatcher& registerMiddlewareNode(middleware::Middleware_t middleware);
+
+  [[nodiscard]] ApiGroupImpl group(const std::string& prefix, const ApiOptions& sub_options = {});
 
  private:
   void registerApi(const HttpMethod& method, std::string uri, ApiDispatcherCallback_t callback,
